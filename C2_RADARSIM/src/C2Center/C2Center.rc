@@ -1,0 +1,68 @@
+// C2Center.rc - tai nguyen (UTF-8). Bố cục 1100x640 DLU theo thiết kế B3.
+#pragma code_page(65001)
+
+#include "resource.h"
+#ifndef APSTUDIO_INVOKED
+#include "afxres.h"
+#endif
+
+// ------------------------------------------------------------------ Cửa sổ chính
+IDD_C2CENTER_DIALOG DIALOGEX 0, 0, 1000, 480
+STYLE DS_SETFONT | DS_FIXEDSYS | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_THICKFRAME
+CAPTION "C2Center - Trung tâm C2"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "Danh sách radar",IDC_STATIC,7,9,250,9
+    CONTROL         "",IDC_LIST_RADAR,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP,7,19,640,150
+    PUSHBUTTON      "Thêm",IDC_BTN_ADD,7,174,60,16
+    PUSHBUTTON      "Sửa",IDC_BTN_EDIT,71,174,60,16
+    PUSHBUTTON      "Xóa",IDC_BTN_DEL,135,174,60,16
+    PUSHBUTTON      "Bật/Tắt",IDC_BTN_TOGGLE,199,174,70,16
+    PUSHBUTTON      "Bật hub",IDC_BTN_START,273,174,70,16
+    PUSHBUTTON      "Cấu hình",IDC_BTN_CFG,347,174,60,16
+
+    LTEXT           "Bảng quỹ đạo hợp nhất",IDC_STATIC,7,188,250,9
+    CONTROL         "",IDC_LIST_TRACK,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP,7,198,640,270
+    LTEXT           "Số lượng: 0",IDC_ST_COUNT,7,468,250,9
+
+    LTEXT           "Bản đồ / PPI",IDC_STATIC,652,9,200,9
+    CONTROL         "",IDC_MAP,"Static",WS_BORDER | WS_TABSTOP,652,19,340,330
+
+    LTEXT           "Thông tin trung tâm",IDC_STATIC,652,345,200,9
+    EDITTEXT        IDC_ED_INFO,652,355,340,70,ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | ES_WANTRETURN | WS_VSCROLL
+    PUSHBUTTON      "Gói tin Hex...",IDC_BTN_PKTS,652,432,160,16
+    PUSHBUTTON      "Sự kiện...",IDC_BTN_EVENTS,832,432,160,16
+END
+
+// ------------------------------------------------------------------ CDlgRadar: thêm/sửa radar
+IDD_RADAR_DIALOG DIALOGEX 0, 0, 305, 150
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Radar"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "Tên",IDC_STATIC,7,11,70,9
+    EDITTEXT        IDC_ED_NAME,80,8,215,12
+    LTEXT           "IP",IDC_STATIC,7,31,70,9
+    EDITTEXT        IDC_ED_IP,80,28,215,12
+    LTEXT           "Port",IDC_STATIC,7,51,70,9
+    EDITTEXT        IDC_ED_PORT,80,48,70,12,ES_NUMBER
+    LTEXT           "LocalPort",IDC_STATIC,165,51,70,9
+    EDITTEXT        IDC_ED_LOCALPORT,235,48,60,12,ES_NUMBER
+    CONTROL         "Enabled",IDC_CHK_ENABLED,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,73,100,12
+    DEFPUSHBUTTON   "Đồng ý",IDOK,175,125,60,16
+    PUSHBUTTON      "Hủy",IDCANCEL,240,125,58,16
+END
+
+// ------------------------------------------------------------------ CDlgLog: sự kiện + gói hex
+IDD_LOG_DIALOG DIALOGEX 0, 0, 760, 420
+STYLE DS_SETFONT | DS_FIXEDSYS | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
+CAPTION "Nhật ký"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "Sự kiện",IDC_STATIC,7,7,375,9
+    LTEXT           "Gói tin (Hex)",IDC_STATIC,390,7,360,9
+    CONTROL         "",IDC_LIST_EVENTS,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP,7,19,375,355
+    CONTROL         "",IDC_LIST_PACKETS,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP,390,19,363,355
+    PUSHBUTTON      "Xóa log",IDC_BTN_CLEARLOG,595,390,75,16
+    DEFPUSHBUTTON   "Đóng",IDCANCEL,675,390,78,16
+END

@@ -1,0 +1,47 @@
+B4 CROSS: C2Center (Debug, moi build) <-> TestScr (goc sensor simulator)
+======================================================================
+
+Step 1 - Setup:
+  copy bin/Win32/Debug/TestScr.exe   -> build/run/b4_cross/testscr/TestScr.exe   (8772608 bytes)
+  copy bin/Win32/Debug/C2Center.exe  -> build/run/b4_cross/c2/C2Center.exe       (10533376 bytes)
+  c2center.ini (CRLF):
+    [Center]  Uid=2  BindIp=0.0.0.0  TimeScale=20
+    [Radar1]  Name=TestScr  Ip=127.0.0.1  Port=8000  Enabled=1
+    [View]    CenterLat=21.0285  CenterLon=105.8542  RangeKm=0
+  Ghi chu: TestScr khong co MainInfo.bin/ListRada.bin -> dung default LocPort=8000 (CLocal.cpp:15).
+
+Step 3 - TestScr.exe launch (PID 24324), netstat -an -p UDP | grep ":8000 ":
+    UDP    0.0.0.0:8000           *:*
+=> TestScr bound 8000: CO
+
+Step 4 - C2Center.exe launch (PID 30156), doi 15s, doc c2center_status.txt:
+link=1 name=TestScr state=3 ip=127.0.0.1:8000 sic=2 tracks=3 offsetMs=7 rttMs=2 q=2 late=0 dup=0 gap=0 clockStep=0
+TOTAL tracks=3 links=1 packets=19
+=> state=3 = LINK_STREAMING (da nhan ACK_SERVICE SID=2). Co ACK. sic=2, tracks=3. Khong phia
+   (C2Client.cpp:124 chuyen SESSION->STREAMING khi nhan ACK_SERVICE; LinkTypes.h:56).
+
+Step 5 - Chup cua so C2Center:
+  FindWindowW(NULL, "C2Center - Trung tâm C2") -> HWND=1508816
+  GetWindowRect -> 37,30,1451,836 (1414x806)
+  PrintWindow(hwnd, hdc, PW_RENDERFULLCONTENT=2) -> True (khong can fallback CopyFromScreen)
+  Luu: build/logs/b4_testscr.png (51626 bytes)
+  Noi dung anh: hang radar 'TestScr / Streami...' SIC=2 Track=3 Offset=7 RTT=1 Quality=2;
+  bang 3 track; ban do '21.0285, 105.8542 [3 tracks]'; Hub: running, Links:1 Tracks:3 Packets:93.
+  (Lan dau FindWindow tra 0 do truyen $null vao tham so string -> marshaled thanh chuoi rong;
+   da doi sang IntPtr Zero de truyen NULL that, khong sua code production.)
+
+Step 6 - Doc lai status ngay truoc khi kill (file cap nhat moi 1s):
+link=1 name=TestScr state=3 ip=127.0.0.1:8000 sic=2 tracks=0 offsetMs=7 rttMs=1 q=2 late=0 dup=0 gap=0 clockStep=0
+TOTAL tracks=0 links=1 packets=423
+  Ghi chu trung thuc: tracks dao dong 3 -> 0 vi TimeScale=20 lam stale/history het han 20x va
+  TestScr dinh ky gui CAT-062 termination; state van luon = 3 va packets tang 19 -> 423.
+  => Lien ket van STREAMING, khong phai mat link.
+
+Step 6 - Task kill:
+  taskkill /F /PID 24324 -> SUCCESS: The process with PID 24324 has been terminated.
+  taskkill /F /PID 30156 -> SUCCESS: The process with PID 30156 has been terminated.
+  tasklist /FI "IMAGENAME eq TestScr.exe"  -> INFO: No tasks are running which match the specified criteria.
+  tasklist /FI "IMAGENAME eq C2Center.exe" -> INFO: No tasks are running which match the specified criteria.
+
+KET LUAN: DAT - C2Center ( moi build ) doc duoc CAT-061/062/063 tu TestScr goc qua UDP 8000,
+          link dat LINK_STREAMING state=3, co ACK_SERVICE, co 3 track that tren UI.

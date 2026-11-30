@@ -1,0 +1,9 @@
+Using exe folder: bin\Win32\Release
+
+=== Demo started ===
+Radars: 1
+Ports: 8000
+Folder: D:\ClaudeCode\C2_RADARSIM\run_demo
+Close C2Center window first, then close RadarSim windows.
+Change radar count with: run_in_one.bat 3
+

@@ -1,0 +1,7 @@
+STATUS:
+link=1 name=Radar1 state=3 ip=127.0.0.1:8000 sic=11 tracks=3 offsetMs=0 rttMs=0 q=2 late=0 dup=183 gap=12 clockStep=0
+link=2 name=Radar2 state=3 ip=127.0.0.1:8100 sic=12 tracks=3 offsetMs=5000 rttMs=0 q=2 late=0 dup=186 gap=12 clockStep=0
+link=3 name=Radar3 state=3 ip=127.0.0.1:8200 sic=13 tracks=0 offsetMs=-3008 rttMs=0 q=2 late=0 dup=30 gap=0 clockStep=0
+TOTAL tracks=6 links=3 packets=233
+RESULT PASS
+ALLDONE

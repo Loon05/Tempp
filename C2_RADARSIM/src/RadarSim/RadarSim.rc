@@ -1,0 +1,121 @@
+// RadarSim.rc - resource script. Layout theo anh BRIEF: 1 cua so lon 4 vung
+//   [Khai bao IP]      [Thong tin he thong + nut]
+//   [Bang phien]       [Bang du lieu muc tieu (quyzao)]
+// + cac dialog mo rong: CDlgLinks (cau hinh IP), CDlgSess (thong bao phien),
+//   CDlgBlock (goi tin hex), CDlgTrack (thong tin quyzao).
+#pragma code_page(65001)
+
+#include "resource.h"
+#ifndef APSTUDIO_INVOKED
+#include "afxres.h"
+#endif
+
+// ------------------------------------------------------------------ Cua so chinh
+// Luu y: he so DLU->px phu thuoc DPI. Do that tren may nay (dpi=120, 125%):
+//   1.75 px/DLU ngang, 2.00 px/DLU doc (o che DPI-virtualization: 1.40 / 1.60).
+//   Dialog 850x400 DLU -> cua so that 1506x847 px, nam gon trong man 1920x1080
+//   (con 384 px ngang); theo thuoc do virtualization: 1205 px tren man 1536 -> cutRight=0.
+// Radar PPI 160x160 DLU = 280x320 px that (vong quet ~260 px, truoc day 92x92 = ~130 px),
+// dat o goc phai-tren; 3 nut Them/Sua/Xoa day xuong duoi radar de khong de len radar.
+IDD_RADARSIM_DIALOG DIALOGEX 0, 0, 850, 400
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
+CAPTION "RadarSim - Trạm radar giả lập"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    // ---- Vung giao dien khai bao IP (trai-tren) ----
+    LTEXT           "Khai báo IP",IDC_STATIC,7,7,150,9
+    EDITTEXT        IDC_ED_IPINFO,7,19,290,88,ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | ES_WANTRETURN | WS_VSCROLL
+
+    // ---- Vung ... (giua-tren): thong tin he thong + nut mo dialog ----
+    LTEXT           "Thông tin hệ thống",IDC_STATIC,310,7,150,9
+    EDITTEXT        IDC_ED_INFO,310,19,215,88,ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | ES_WANTRETURN | WS_VSCROLL
+    PUSHBUTTON      "Cấu hình IP...",IDC_BTN_LINKS,535,19,110,16
+    PUSHBUTTON      "Thông báo phiên...",IDC_BTN_SESS,535,39,110,16
+    PUSHBUTTON      "Gói tin Hex...",IDC_BTN_BLOCK,535,59,110,16
+
+    // ---- Radar PPI (phai-tren) ----
+    LTEXT           "Radar PPI",IDC_STATIC,660,7,150,9
+    CONTROL         "",IDC_RADAR,"Static",WS_BORDER | WS_TABSTOP,660,19,160,160
+
+    // ---- Vung bang phien / thong bao ket noi (trai-duoi) ----
+    LTEXT           "Trung tâm đã kết nối",IDC_STATIC,7,122,250,9
+    CONTROL         "",IDC_LIST_SESS,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP,7,134,290,259
+
+    // ---- Vung bang / danh sach du lieu muc tieu (phai-duoi) ----
+    LTEXT           "Danh sách dữ liệu mục tiêu (quỹ đạo)",IDC_STATIC,310,122,300,9
+    CONTROL         "",IDC_LIST_TRACK,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP,310,134,340,259
+    PUSHBUTTON      "Thêm",IDC_BTN_ADD,660,190,110,16
+    PUSHBUTTON      "Sửa",IDC_BTN_EDIT,660,210,110,16
+    PUSHBUTTON      "Xóa",IDC_BTN_DEL,660,230,110,16
+    LTEXT           "Số lượng: 0/300",IDC_ST_COUNT,660,252,110,9
+END
+
+// ------------------------------------------------------------------ CDlgTrack: thong tin quyzao
+IDD_TRACK_DIALOG DIALOGEX 0, 0, 240, 165
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Quỹ đạo"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "TN",IDC_STATIC,7,11,45,8
+    EDITTEXT        IDC_ED_TN,60,9,55,12,ES_READONLY | ES_NUMBER
+    LTEXT           "Lat (°)",IDC_STATIC,7,29,45,8
+    EDITTEXT        IDC_ED_LAT,60,27,55,12
+    LTEXT           "Lon (°)",IDC_STATIC,7,47,45,8
+    EDITTEXT        IDC_ED_LON,60,45,55,12
+    LTEXT           "Hdg (°)",IDC_STATIC,7,65,45,8
+    EDITTEXT        IDC_ED_HDG,60,63,55,12
+    LTEXT           "Spd (m/s)",IDC_STATIC,7,83,45,8
+    EDITTEXT        IDC_ED_SPD,60,81,55,12
+    LTEXT           "Alti (m)",IDC_STATIC,7,101,45,8
+    EDITTEXT        IDC_ED_ALT,60,99,55,12
+    LTEXT           "Type",IDC_STATIC,128,11,45,8
+    COMBOBOX        IDC_CB_TYPE,128,9,105,70,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Iden (≤8)",IDC_STATIC,128,29,45,8
+    EDITTEXT        IDC_ED_IDEN,155,27,78,12,ES_UPPERCASE
+    LTEXT           "TQ",IDC_STATIC,128,47,45,8
+    EDITTEXT        IDC_ED_TQ,155,45,40,12,ES_NUMBER
+    DEFPUSHBUTTON   "Đồng ý",IDOK,122,140,52,16
+    PUSHBUTTON      "Hủy",IDCANCEL,181,140,52,16
+END
+
+// ------------------------------------------------------------------ CDlgLinks: cau hinh IP
+IDD_LINKS_DIALOG DIALOGEX 0, 0, 310, 190
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Cấu hình kết nối (radar.ini)"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    LTEXT           "SAC / SIC (chỉ đọc):",IDC_STATIC,7,8,100,8
+    LTEXT           "-",IDC_ST_SACSIC,110,8,80,8
+    LTEXT           "Bind IP (rỗng = 0.0.0.0):",IDC_STATIC,7,26,130,8
+    EDITTEXT        IDC_ED_BINDIP,7,36,130,12
+    LTEXT           "Request port:",IDC_STATIC,150,26,80,8
+    EDITTEXT        IDC_ED_PORT,150,36,60,12,ES_NUMBER
+    LTEXT           "AllowedUids (CSV, 1..255):",IDC_STATIC,7,54,130,8
+    EDITTEXT        IDC_ED_UIDS,7,64,130,12
+    LTEXT           "TimeScale:",IDC_STATIC,150,54,80,8
+    EDITTEXT        IDC_ED_TIMESCALE,150,64,60,12
+    LTEXT           "Cổng phiên = Request port + 1..+10. Cấu hình ghi vào radar.ini và áp dụng sau khi khởi động lại.",
+                    IDC_STATIC,7,88,296,20
+    DEFPUSHBUTTON   "Đồng ý",IDOK,180,166,60,16
+    PUSHBUTTON      "Hủy",IDCANCEL,245,166,58,16
+END
+
+// ------------------------------------------------------------------ CDlgSess: thong bao phien
+IDD_SESS_DIALOG DIALOGEX 0, 0, 470, 300
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "Thông báo kết nối / phiên"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    CONTROL         "",IDC_LIST_EVENT,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP,7,7,456,258
+    PUSHBUTTON      "Xóa log",IDC_BTN_CLREVT,320,274,66,16
+    DEFPUSHBUTTON   "Đóng",IDCANCEL,393,274,70,16
+END
+
+// ------------------------------------------------------------------ CDlgBlock: goi tin hex
+IDD_BLOCK_DIALOG DIALOGEX 0, 0, 700, 300
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "Gói tin nhận/gửi (Hex)"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    CONTROL         "",IDC_LIST_HEX,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP,7,7,686,286
+END

@@ -1,0 +1,2 @@
+link=1 name=Radar-1 state=3 ip=127.0.0.1:8000 sic=11 tracks=4 offsetMs=8 rttMs=0 q=2 late=0 dup=0 gap=4 clockStep=0
+TOTAL tracks=4 links=1 packets=16

@@ -1,0 +1,55 @@
+#include <windows.h>
+#include "resource.h"
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+IDD_C2TEST_DIALOG DIALOGEX 0, 0, 560, 380
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION "C2 Terminal (C2Test) - ASTERIX NCW"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    // Local Host Controls
+    LTEXT           "IP Address:",IDC_STATIC,20,25,45,8
+    CONTROL         "",IDC_ADDR1,"SysIPAddress32",WS_TABSTOP,70,23,90,12
+    LTEXT           "Port:",IDC_STATIC,170,25,25,8
+    EDITTEXT        IDC_EDIT1,200,23,40,12,ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT           "Local UID:",IDC_STATIC,20,45,45,8
+    EDITTEXT        IDC_EDIT0,70,43,30,12,ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT           "TimeScale:",IDC_STATIC,150,45,45,8
+    EDITTEXT        IDC_EDIT_TIMESCALE,200,43,40,12,ES_AUTOHSCROLL
+    GROUPBOX        "Local Host",IDC_STATIC,10,10,260,55
+
+    // Remote Host Controls
+    LTEXT           "IP Address:",IDC_STATIC,290,25,45,8
+    CONTROL         "",IDC_ADDR2,"SysIPAddress32",WS_TABSTOP,340,23,90,12
+    LTEXT           "Port:",IDC_STATIC,440,25,25,8
+    EDITTEXT        IDC_EDIT2,470,23,40,12,ES_AUTOHSCROLL | ES_NUMBER
+    PUSHBUTTON      "Ping",IDC_PING,515,22,30,14
+    CONTROL         "Auto Keep-alive (60s)",IDC_CHECK_KEEPALIVE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,290,45,95,10
+    CONTROL         "Auto-reply (Server)",IDC_CHECK_AUTOREPLY,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,395,45,85,10
+    GROUPBOX        "Remote Host (PUR Gateway)",IDC_STATIC,280,10,270,55
+
+    // Mode and Control
+    CONTROL         "Client Mode",IDC_RADIO1,"Button",BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,20,83,60,10
+    CONTROL         "Server Mode",IDC_RADIO2,"Button",BS_AUTORADIOBUTTON,85,83,60,10
+    PUSHBUTTON      "Start",IDC_START,155,80,50,16,WS_GROUP | WS_TABSTOP
+    LTEXT           "CAT 061 Msg:",IDC_STATIC,220,83,50,8
+    COMBOBOX        IDC_COMBO1,275,81,140,120,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "Send",IDC_SEND,425,80,45,16,WS_TABSTOP
+    PUSHBUTTON      "Clear Lists",IDC_CLEAR,480,80,60,16,WS_TABSTOP
+    CONTROL         "View as String (ASCII)",IDC_CHECK1,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,20,105,100,10
+    LTEXT           "Status: Ready",IDC_STATIC_STATUS,150,106,390,10
+    GROUPBOX        "Mode && Control",IDC_STATIC,10,70,540,55
+
+    // Sent messages list
+    LTEXT           "Send History (Last 10 packets):",IDC_STATIC,10,130,150,8
+    LISTBOX         IDC_LIST_SEND,10,142,540,40,LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
+
+    // Received packets list
+    LTEXT           "Received ASTERIX Data Blocks (Port listen):",IDC_STATIC,10,187,200,8
+    CONTROL         "",IDC_LIST_RECV,"SysListView32",LVS_REPORT | LVS_SINGLESEL | WS_BORDER | WS_TABSTOP,10,199,540,85
+
+    // System Tracks Table
+    LTEXT           "Active System Tracks (CAT 062 decoded stream):",IDC_STATIC,10,289,250,8
+    CONTROL         "",IDC_LIST_TRACKS,"SysListView32",LVS_REPORT | LVS_SINGLESEL | WS_BORDER | WS_TABSTOP,10,301,540,70
+END

@@ -1,0 +1,51 @@
+HEALTH t=5s r1=1 r2=1 r3=1 | l1(s3,t3,q2) l2(s3,t3,q2) l3(s3,t0,q2)
+HEALTH t=10s r1=1 r2=1 r3=1 | l1(s3,t3,q2) l2(s3,t3,q2) l3(s3,t0,q2)
+HEALTH t=15s r1=1 r2=1 r3=1 | l1(s3,t3,q2) l2(s3,t3,q2) l3(s3,t0,q2)
+HEALTH t=20s r1=1 r2=1 r3=1 | l1(s3,t3,q2) l2(s3,t3,q2) l3(s3,t0,q2)
+STATUS BASELINE:
+  link=1 name=Radar1 state=3 ip=127.0.0.1:8000 sic=11 tracks=3 offsetMs=0 rttMs=0 q=2 late=0 dup=198 gap=12 clockStep=0
+  link=2 name=Radar2 state=3 ip=127.0.0.1:8100 sic=12 tracks=3 offsetMs=5000 rttMs=0 q=2 late=0 dup=198 gap=12 clockStep=0
+  link=3 name=Radar3 state=3 ip=127.0.0.1:8200 sic=13 tracks=0 offsetMs=-2992 rttMs=0 q=2 late=0 dup=33 gap=0 clockStep=0
+  TOTAL tracks=6 links=3 packets=243
+PASS  1_baseline  |  3 link state=3 q=2; tracks l1=3 l2=3 l3=0; offset l1=0 l2=5000 l3=-2992; packets=243
+ANOMALY  link3 (r3, bounds nho) tracks=0 ngay tai baseline t=20s (SeedTracks=3); state van=3
+HEALTH sau baseline r1=1 r2=1 r3=1 | l1(s3,t3,q2) l2(s3,t3,q2) l3(s3,t0,q2)
+PASS  2_keepalive  |  delta packets=70 trong 7s; q=2; drift offset l1/l2/l3=8/8/0 ms
+HEALTH sau keepalive r1=1 r2=1 r3=1 | l1(s3,t3,q2) l2(s3,t3,q2) l3(s3,t0,q2)
+PASS  3_timeout  |  link2 state!=3 sau 10109 ms (state=1, tracks=0; ky vong ~9000-11000)
+PASS  3_reconnect  |  link2 state=3 lai sau 1009 ms; offset=5000 ms (ky vong ~+5000); tracks=3
+HEALTH sau buoc 3 r1=1 r2=1 r3=1 | l1(s3,t3,q2) l2(s3,t3,q2) l3(s3,t0,q2)
+DEL: track list count truoc=3
+DEL: select item0 (click)=True
+DEL: select item0 (click)=True
+DEL: select item0 (click)=True
+PASS  4_del  |  xoa 3 track tren r1 bang nut DEL(1013) trong 1899 ms; link1 tracks=0 sau 1009 ms, state van=3 q=2
+HEALTH sau buoc 4 r1=1 r2=1 r3=1 | l1(s3,t0,q2) l2(s3,t3,q2) l3(s3,t0,q2)
+PASS  5_close_c2  |  C2Center thoat sau 229 ms (<8000)
+PASS  5_sessions_closed  |  IDC_LIST_SESS sau 3s: 0,0,0 (mong 0,0,0); ngay sau dong: 0,0,0
+HEALTH sau buoc 5 r1=1 r2=1 r3=1 | l1(s3,t0,q2) l2(s3,t3,q2) l3(s3,t0,q2)
+PASS  6_close_radars  |  max close=221 ms (<5000); chi tiet: 13964:221ms 33424:212ms 31560:214ms; ports 8000/8100/8200 trong
+STATUS NOENABLED:
+  link=1 name=Radar1 state=0 ip=127.0.0.1:8000 sic=0 tracks=0 offsetMs=0 rttMs=0 q=0 late=0 dup=0 gap=0 clockStep=0
+  link=2 name=Radar2 state=0 ip=127.0.0.1:8100 sic=0 tracks=0 offsetMs=0 rttMs=0 q=0 late=0 dup=0 gap=0 clockStep=0
+  link=3 name=Radar3 state=0 ip=127.0.0.1:8200 sic=0 tracks=0 offsetMs=0 rttMs=0 q=0 late=0 dup=0 gap=0 clockStep=0
+  TOTAL tracks=0 links=3 packets=0
+PASS  7_no_enabled  |  links=3 state=0,0,0; window song; Start khong mo link; packets=0
+PASS  7_close_c2_noenabled  |  thoat sau 233 ms
+R3PROBE: chay r3 mot minh 70 s
+R3PROBE: r3 standalone song ca 70 s
+--- TONG KET ---
+  1_baseline: PASS 3 link state=3 q=2; tracks l1=3 l2=3 l3=0; offset l1=0 l2=5000 l3=-2992; packets=243
+  2_keepalive: PASS delta packets=70 trong 7s; q=2; drift offset l1/l2/l3=8/8/0 ms
+  3_reconnect: PASS link2 state=3 lai sau 1009 ms; offset=5000 ms (ky vong ~+5000); tracks=3
+  3_timeout: PASS link2 state!=3 sau 10109 ms (state=1, tracks=0; ky vong ~9000-11000)
+  4_del: PASS xoa 3 track tren r1 bang nut DEL(1013) trong 1899 ms; link1 tracks=0 sau 1009 ms, state van=3 q=2
+  5_close_c2: PASS C2Center thoat sau 229 ms (<8000)
+  5_sessions_closed: PASS IDC_LIST_SESS sau 3s: 0,0,0 (mong 0,0,0); ngay sau dong: 0,0,0
+  6_close_radars: PASS max close=221 ms (<5000); chi tiet: 13964:221ms 33424:212ms 31560:214ms; ports 8000/8100/8200 trong
+  7_close_c2_noenabled: PASS thoat sau 233 ms
+  7_no_enabled: PASS links=3 state=0,0,0; window song; Start khong mo link; packets=0
+METRICS: baselinePackets=243 deltaPackets=70 timeoutMs=10109 reconnectMs=1009 delMs=1009 closeC2Ms=229 sessionsAfterC2=0,0,0/0,0,0 closeRadarMs=221 portsFree=True noEnabledOk=True
+  BAT THUONG: link3 (r3, bounds nho) tracks=0 ngay tai baseline t=20s (SeedTracks=3); state van=3
+AUDIT RESULT: PASS
+ALLDONE

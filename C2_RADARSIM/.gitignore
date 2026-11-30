@@ -1,0 +1,15 @@
+# VS build outputs
+.vs/
+bin/
+obj/
+*.exe
+*.obj
+*.ilk
+*.pdb
+*.idb
+*.ipch
+*.user
+*.suo
+*.tlog/
+*.log
+*.recipe
